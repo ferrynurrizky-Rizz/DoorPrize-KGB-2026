@@ -1,17 +1,6 @@
-# DoorPrize KGB 2026
+# DoorPrize KGB 2026 — RIZZ Tab Icon Fix
 
-## Alur pengundian
-1. Tekan **PUTAR HADIAH** untuk mengacak hadiah menggunakan roda keberuntungan.
-2. Setelah hadiah berhenti dan nama hadiah tampil, tekan **MULAI WISH BALL**.
-3. Wish Ball mengacak nama peserta dan menampilkan satu pemenang.
-4. Hadiah dan peserta yang sudah terpilih tidak akan masuk undian berikutnya.
+Upload and overwrite the project files, especially `index.html`, `favicon.ico`, and `rizz-logo.png`.
+The favicon links use a cache-busting query (`v=3`) so browsers request the updated RIZZ icon.
 
-## Pengaturan
-- Hadiah dapat ditambah atau dihapus dari bagian Pengaturan Hadiah.
-- Tekan **Simpan Hadiah** setelah mengubah daftar hadiah.
-- Hasil undian dapat diekspor ke CSV.
-- Tombol Reset menghapus hasil undian dan mempertahankan daftar hadiah.
-
-## Menjalankan
-Buka `index.html` melalui browser atau hosting GitHub Pages.
-Data hadiah dan hasil disimpan di localStorage browser. Gunakan browser/perangkat yang sama selama acara.
+After publishing, open the site and hard-refresh with Ctrl+F5. If the old icon remains, close the tab and reopen the site; browser favicon caches can persist independently.
