@@ -1,15 +1,17 @@
-# DoorPrize Akhir Tahun 2026
+# DoorPrize KGB 2026
 
-## Fitur
-- Pengaturan hadiah dinamis: tambah dan hapus hadiah.
-- Pengundian dua tahap: pilih hadiah secara acak terlebih dahulu, kemudian undi nama peserta.
-- Hadiah yang sudah terpilih tidak diulang.
-- Peserta yang sudah menang tidak diikutkan pada undian berikutnya.
+## Alur pengundian
+1. Tekan **PUTAR HADIAH** untuk mengacak hadiah menggunakan roda keberuntungan.
+2. Setelah hadiah berhenti dan nama hadiah tampil, tekan **MULAI WISH BALL**.
+3. Wish Ball mengacak nama peserta dan menampilkan satu pemenang.
+4. Hadiah dan peserta yang sudah terpilih tidak akan masuk undian berikutnya.
+
+## Pengaturan
+- Hadiah dapat ditambah atau dihapus dari bagian Pengaturan Hadiah.
+- Tekan **Simpan Hadiah** setelah mengubah daftar hadiah.
 - Hasil undian dapat diekspor ke CSV.
-- Data hadiah dan hasil disimpan pada browser melalui localStorage.
+- Tombol Reset menghapus hasil undian dan mempertahankan daftar hadiah.
 
 ## Menjalankan
-Buka `index.html` melalui browser. Untuk penggunaan acara, jalankan melalui hosting GitHub Pages seperti proyek sebelumnya.
-
-## Catatan
-Data tersimpan pada browser/perangkat yang digunakan. Gunakan browser dan perangkat yang sama selama acara. Tombol Reset menghapus hasil undian, tetapi mempertahankan daftar hadiah.
+Buka `index.html` melalui browser atau hosting GitHub Pages.
+Data hadiah dan hasil disimpan di localStorage browser. Gunakan browser/perangkat yang sama selama acara.

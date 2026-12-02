@@ -13,7 +13,7 @@
       <div>
         <div class="eyebrow">ACARA AKHIR TAHUN 2026</div>
         <h1>DOORPRIZE <span>LUCKY DRAW</span></h1>
-        <p class="subtitle">68 peserta • 20 hadiah • setiap pemenang hanya bisa menang satu kali</p>
+        <p class="subtitle">68 Peserta • Hadiah Acak • Setiap pemenang hanya bisa menang satu kali</p>
       </div>
       <div class="top-actions">
         <button id="fullscreenBtn" class="btn ghost">⛶ Layar Penuh</button>
@@ -21,48 +21,49 @@
       </div>
     </header>
 
-    <main class="main-grid">
-      <section class="draw-card">
-        <div class="draw-head">
-          <div>
-            <div class="label">HADIAH SAAT INI</div>
-            <h2 id="prizeTitle">Doorprize 01</h2>
-          </div>
-          <div class="counter"><strong id="drawnCount">0</strong><span>/ 20</span></div>
+    <main class="arena-grid">
+      <section class="wheel-card">
+        <div class="arena-head">
+          <div><div class="label">🎁 UNDIAN HADIAH</div><h2>Putar Roda Keberuntungan</h2></div>
+          <div class="counter"><strong id="drawnCount">0</strong><span id="totalPrizeLabel">/ 20</span></div>
         </div>
-
-        <div class="winner-stage" id="winnerStage">
-          <div class="sparkle s1">✦</div><div class="sparkle s2">✦</div><div class="sparkle s3">✧</div>
-          <div class="stage-label" id="stageLabel">SIAP DIUNDI</div>
-          <div class="winner-name" id="winnerName">TEKAN “PILIH HADIAH”</div>
-          <div class="winner-no" id="winnerNo">68 peserta tersedia</div>
+        <div class="wheel-wrap">
+          <div class="wheel-pointer">▼</div>
+          <canvas id="prizeWheel" width="700" height="700" aria-label="Roda undian hadiah"></canvas>
         </div>
-
-        <div class="draw-controls">
-          <button id="drawBtn" class="draw-btn">🎁 PILIH HADIAH</button>
-          <button id="nextBtn" class="btn secondary" disabled>UNDI PEMENANG</button>
-        </div>
-
-        <div class="notice" id="notice">
-          <b>Kontrol:</b> tekan <kbd>Space</kbd>: pertama memilih hadiah secara acak, lalu mengundi nama pemenang. Pemenang yang sudah keluar tidak diikutkan lagi.
-        </div>
+        <div class="wheel-round" id="wheelRound">RONDE 1</div>
+        <h2 class="wheel-prize" id="prizeTitle">Putar roda untuk memilih hadiah</h2>
+        <p class="wheel-hint" id="wheelHint">Putar roda untuk menentukan hadiah berikutnya</p>
+        <button id="spinPrizeBtn" class="draw-btn">🎡 PUTAR HADIAH</button>
       </section>
 
-      <aside class="side-card">
-        <div class="side-head">
-          <div>
-            <div class="label">DAFTAR PEMENANG</div>
-            <h3>Hasil Undian</h3>
-          </div>
-          <button id="exportBtn" class="btn small">⇩ CSV</button>
+      <section class="wish-card">
+        <div class="arena-head">
+          <div><div class="label">✦ WISH BALL</div><h2>Siapa yang Beruntung?</h2></div>
+          <span class="participant-pill" id="participantCount">68 peserta</span>
         </div>
-        <div id="results" class="results empty">
-          <div class="empty-icon">🏆</div>
-          <p>Belum ada pemenang.</p>
-          <small>Hasil akan muncul di sini.</small>
+        <div class="wish-stage" id="wishStage">
+          <div class="wish-orb" id="wishOrb"><span>✦</span><b>WISH BALL</b><small>Gup. menang</small></div>
         </div>
-      </aside>
+        <div class="wish-status" id="stageLabel">SIAP</div>
+        <div class="wish-result">
+          <div class="trophy">🏆</div>
+          <div class="winner-name" id="winnerName">MENUNGGU HADIAH</div>
+          <div class="winner-no" id="winnerNo">Pilih hadiah terlebih dahulu</div>
+        </div>
+        <button id="drawBtn" class="draw-btn wish-btn" disabled>✨ MULAI WISH BALL</button>
+      </section>
     </main>
+
+    <section class="results-panel">
+      <div class="side-head">
+        <div><div class="label">🏆 HASIL UNDIAN</div><h3>Daftar Pemenang</h3></div>
+        <button id="exportBtn" class="btn small">⇩ Export CSV</button>
+      </div>
+      <div id="results" class="results empty">
+        <div class="empty-icon">🏆</div><p>Belum ada pemenang.</p><small>Pemenang akan muncul setelah Wish Ball selesai.</small>
+      </div>
+    </section>
 
     <section class="prize-panel">
       <div class="panel-head">
