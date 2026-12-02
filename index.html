@@ -1,467 +1,91 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="id">
-
 <head>
-
-    <meta charset="UTF-8">
-
-    <meta
-        name="viewport"
-        content="width=device-width, initial-scale=1.0">
-
-    <meta
-        name="theme-color"
-        content="#050814">
-
-    <title>DoorPrize KGB 2026</title>
-
-    <link
-        rel="stylesheet"
-        href="style.css">
-
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b1020">
+  <title>Doorprize Akhir Tahun 2026</title>
+  <link rel="stylesheet" href="style.css">
 </head>
-
-
 <body>
-
-<div class="app-shell">
-
-
-    <!-- =====================================================
-         HEADER
-    ====================================================== -->
-
+  <div class="app-shell">
     <header class="topbar">
-
-        <div class="brand">
-
-            <div class="eyebrow">
-                🎊 ACARA AKHIR TAHUN 2026
-            </div>
-
-            <h1>
-                DOORPRIZE
-                <span>KGB 2026</span>
-            </h1>
-
-            <p class="subtitle">
-                🎁 Lucky Draw • 68 Peserta • 20 Hadiah
-            </p>
-
-        </div>
-
-
-        <div class="top-actions">
-
-            <button
-                id="fullscreenBtn"
-                class="btn ghost">
-
-                ⛶ Layar Penuh
-
-            </button>
-
-
-            <button
-                id="resetBtn"
-                class="btn danger">
-
-                ↺ Reset
-
-            </button>
-
-        </div>
-
+      <div>
+        <div class="eyebrow">ACARA AKHIR TAHUN 2026</div>
+        <h1>DOORPRIZE <span>LUCKY DRAW</span></h1>
+        <p class="subtitle">68 peserta • 20 hadiah • setiap pemenang hanya bisa menang satu kali</p>
+      </div>
+      <div class="top-actions">
+        <button id="fullscreenBtn" class="btn ghost">⛶ Layar Penuh</button>
+        <button id="resetBtn" class="btn danger">↺ Reset</button>
+      </div>
     </header>
 
-
-
-    <!-- =====================================================
-         MAIN
-    ====================================================== -->
-
-    <main class="draw-area">
-
-
-        <!-- =================================================
-             PRIZE WHEEL
-        ================================================== -->
-
-        <section class="prize-section">
-
-            <div class="section-header">
-
-                <div>
-
-                    <div class="label">
-                        🎁 UNDIAN HADIAH
-                    </div>
-
-                    <h2>
-                        Putar Roda Keberuntungan
-                    </h2>
-
-                </div>
-
-
-                <div class="round-counter">
-
-                    <span>
-                        HADIAH
-                    </span>
-
-                    <strong id="drawnCount">
-                        0
-                    </strong>
-
-                    <span>
-                        / 20
-                    </span>
-
-                </div>
-
-            </div>
-
-
-
-            <div class="wheel-container">
-
-                <div class="wheel-pointer">
-                    ▼
-                </div>
-
-                <canvas
-                    id="prizeWheel"
-                    width="620"
-                    height="620">
-                </canvas>
-
-                <div class="wheel-glow"></div>
-
-            </div>
-
-
-
-            <div class="selected-prize">
-
-                <div
-                    id="stageLabel"
-                    class="stage-label">
-
-                    SIAP DIUNDI
-
-                </div>
-
-
-                <div
-                    id="prizeTitle"
-                    class="prize-title">
-
-                    Doorprize 01
-
-                </div>
-
-
-                <div
-                    id="prizeDescription"
-                    class="prize-description">
-
-                    Putar roda untuk menentukan hadiah
-
-                </div>
-
-            </div>
-
-
-
-            <button
-                id="spinPrizeBtn"
-                class="main-action">
-
-                🎡 PUTAR HADIAH
-
-            </button>
-
-        </section>
-
-
-
-        <!-- =================================================
-             WISH BALL
-        ================================================== -->
-
-        <section class="wish-section">
-
-            <div class="section-header">
-
-                <div>
-
-                    <div class="label">
-                        ✨ WISH BALL
-                    </div>
-
-                    <h2>
-                        Siapa yang Beruntung?
-                    </h2>
-
-                </div>
-
-
-                <div
-                    id="availableCount"
-                    class="available-count">
-
-                    68 peserta
-
-                </div>
-
-            </div>
-
-
-
-            <!-- =============================================
-                 WISH BALL AREA
-            ============================================== -->
-
-            <div
-                id="wishBallStage"
-                class="wish-ball-stage">
-
-                <div class="wish-stars"></div>
-
-                <div
-                    id="wishBalls"
-                    class="wish-balls">
-
-                </div>
-
-
-                <div
-                    id="wishCenter"
-                    class="wish-center">
-
-                    <div class="wish-center-icon">
-                        ✨
-                    </div>
-
-                    <div class="wish-center-text">
-                        WISH BALL
-                    </div>
-
-                    <div
-                        id="wishCenterSub"
-                        class="wish-center-sub">
-
-                        Siap memilih
-
-                    </div>
-
-                </div>
-
-            </div>
-
-
-
-            <!-- =============================================
-                 COUNTDOWN
-            ============================================== -->
-
-            <div
-                id="raceCountdown"
-                class="wish-countdown">
-
-                SIAP
-
-            </div>
-
-
-
-            <!-- =============================================
-                 WINNER
-            ============================================== -->
-
-            <div
-                id="winnerStage"
-                class="winner-stage">
-
-                <div class="winner-trophy">
-                    🏆
-                </div>
-
-
-                <div
-                    id="winnerName"
-                    class="winner-name">
-
-                    MENUNGGU HADIAH
-
-                </div>
-
-
-                <div
-                    id="winnerNo"
-                    class="winner-no">
-
-                    Undian belum dimulai
-
-                </div>
-
-            </div>
-
-
-
-            <button
-                id="raceBtn"
-                class="main-action wish-action"
-                disabled>
-
-                ✨ MULAI WISH BALL
-
-            </button>
-
-        </section>
-
+    <main class="main-grid">
+      <section class="draw-card">
+        <div class="draw-head">
+          <div>
+            <div class="label">HADIAH SAAT INI</div>
+            <h2 id="prizeTitle">Doorprize 01</h2>
+          </div>
+          <div class="counter"><strong id="drawnCount">0</strong><span>/ 20</span></div>
+        </div>
+
+        <div class="winner-stage" id="winnerStage">
+          <div class="sparkle s1">✦</div><div class="sparkle s2">✦</div><div class="sparkle s3">✧</div>
+          <div class="stage-label" id="stageLabel">SIAP DIUNDI</div>
+          <div class="winner-name" id="winnerName">TEKAN “UNDI SEKARANG”</div>
+          <div class="winner-no" id="winnerNo">68 peserta tersedia</div>
+        </div>
+
+        <div class="draw-controls">
+          <button id="drawBtn" class="draw-btn">🎉 UNDI SEKARANG</button>
+          <button id="nextBtn" class="btn secondary" disabled>Hadiah Berikutnya →</button>
+        </div>
+
+        <div class="notice" id="notice">
+          <b>Kontrol:</b> tekan <kbd>Space</kbd> untuk mengundi. Pemenang yang sudah keluar otomatis dikeluarkan dari undian berikutnya.
+        </div>
+      </section>
+
+      <aside class="side-card">
+        <div class="side-head">
+          <div>
+            <div class="label">DAFTAR PEMENANG</div>
+            <h3>Hasil Undian</h3>
+          </div>
+          <button id="exportBtn" class="btn small">⇩ CSV</button>
+        </div>
+        <div id="results" class="results empty">
+          <div class="empty-icon">🏆</div>
+          <p>Belum ada pemenang.</p>
+          <small>Hasil akan muncul di sini.</small>
+        </div>
+      </aside>
     </main>
 
-
-
-    <!-- =====================================================
-         RESULTS
-    ====================================================== -->
-
-    <section class="results-panel">
-
-        <div class="panel-head">
-
-            <div>
-
-                <div class="label">
-                    🏆 HASIL UNDIAN
-                </div>
-
-                <h3>
-                    Daftar Pemenang
-                </h3>
-
-            </div>
-
-
-            <button
-                id="exportBtn"
-                class="btn small">
-
-                ⇩ Export CSV
-
-            </button>
-
-        </div>
-
-
-        <div
-            id="results"
-            class="results empty">
-
-            <div class="empty-icon">
-                🏆
-            </div>
-
-            <p>
-                Belum ada pemenang
-            </p>
-
-            <small>
-                Pemenang akan muncul setelah Wish Ball selesai.
-            </small>
-
-        </div>
-
-    </section>
-
-
-
-    <!-- =====================================================
-         PRIZE SETTINGS
-    ====================================================== -->
-
     <section class="prize-panel">
-
-        <div class="panel-head">
-
-            <div>
-
-                <div class="label">
-                    ⚙️ PENGATURAN HADIAH
-                </div>
-
-                <h3>
-                    20 Hadiah Doorprize
-                </h3>
-
-                <p>
-                    Masukkan nama hadiah sebelum acara dimulai.
-                </p>
-
-            </div>
-
-
-            <button
-                id="savePrizesBtn"
-                class="btn secondary">
-
-                ✓ Simpan Hadiah
-
-            </button>
-
+      <div class="panel-head">
+        <div>
+          <div class="label">PENGATURAN HADIAH</div>
+          <h3>Pengaturan Hadiah Doorprize</h3>
+          <p>Tambah atau hapus hadiah sesuai kebutuhan. Perubahan tersimpan di browser ini.</p>
+          <div class="prize-count" id="prizeCount">20 hadiah</div>
         </div>
-
-
-        <div
-            id="prizeInputs"
-            class="prize-grid">
-
-        </div>
-
+        <div class="prize-actions"><button id="addPrizeBtn" class="btn">＋ Tambah Hadiah</button><button id="savePrizesBtn" class="btn secondary">✓ Simpan Hadiah</button></div>
+      </div>
+      <div id="prizeInputs" class="prize-grid"></div>
     </section>
-
-
 
     <footer>
-
-        <span>
-            DoorPrize KGB 2026
-        </span>
-
-        <span>•</span>
-
-        <span>
-            68 Peserta
-        </span>
-
-        <span>•</span>
-
-        <span>
-            20 Pemenang
-        </span>
-
+      <span>Doorprize Akhir Tahun 2026</span>
+      <span>•</span>
+      <span>Data peserta: Sheet “List Peserta”</span>
     </footer>
+  </div>
 
-
-</div>
-
-
-
-<div
-    id="toast"
-    class="toast">
-</div>
-
-
-
-<script src="participants.js"></script>
-
-<script src="app.js"></script>
-
-
+  <div id="toast" class="toast"></div>
+  <script src="participants.js"></script>
+  <script src="app.js"></script>
 </body>
-
 </html>

@@ -5,7 +5,7 @@ Aplikasi undian doorprize statis untuk GitHub Pages.
 ## Data
 - Sumber: sheet `List Peserta` dari file DATA KARYAWAN 2026 AKHIR TAHUN
 - Peserta: 68 orang
-- Hadiah: 20
+- Hadiah: awal 20 (jumlah dapat ditambah atau dikurangi langsung dari halaman)
 - Pemenang unik: setiap peserta yang sudah menang otomatis dikeluarkan dari pool.
 
 ## Cara upload ke GitHub Pages
@@ -23,7 +23,8 @@ Aplikasi undian doorprize statis untuk GitHub Pages.
 
 ## Sebelum acara
 - Buka website.
-- Isi nama 20 hadiah di bagian **Pengaturan Hadiah**.
+- Isi nama hadiah di bagian **Pengaturan Hadiah**.
+- Gunakan **Tambah Hadiah** atau tombol × untuk menambah/menghapus hadiah yang belum diundi.
 - Klik **Simpan Hadiah**.
 - Klik **Layar Penuh**.
 - Klik **UNDI SEKARANG** untuk setiap hadiah.
