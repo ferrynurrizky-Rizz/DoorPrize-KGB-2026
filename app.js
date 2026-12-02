@@ -15,10 +15,18 @@ function loadState(){
   try{
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
     if(saved && Array.isArray(saved.prizes) && Array.isArray(saved.winners)){
-      return {prizes:saved.prizes.map((x,i)=>String(x || makeDefaultPrize(i))), winners:saved.winners};
+      const winners = saved.winners.map((w,i)=>({
+        ...w,
+        prizeIndex: Number.isInteger(w.prizeIndex) ? w.prizeIndex : i
+      }));
+      return {
+        prizes:saved.prizes.map((x,i)=>String(x || makeDefaultPrize(i))),
+        winners,
+        pendingPrizeIndex:Number.isInteger(saved.pendingPrizeIndex) ? saved.pendingPrizeIndex : null
+      };
     }
   }catch(e){}
-  return {prizes:Array.from({length:INITIAL_PRIZE_COUNT},(_,i)=>makeDefaultPrize(i)), winners:[]};
+  return {prizes:Array.from({length:INITIAL_PRIZE_COUNT},(_,i)=>makeDefaultPrize(i)), winners:[], pendingPrizeIndex:null};
 }
 function saveState(){localStorage.setItem(STORAGE_KEY, JSON.stringify(state))}
 function resetAvailable(){
@@ -26,7 +34,16 @@ function resetAvailable(){
   available = window.PARTICIPANTS.filter(p => !used.has(p.no));
 }
 function currentIndex(){return state.winners.length}
-function currentPrize(){return state.prizes[currentIndex()] || `Doorprize ${String(currentIndex()+1).padStart(2,"0")}`}
+function usedPrizeIndexes(){
+  return new Set(state.winners.map((w,i)=>Number.isInteger(w.prizeIndex)?w.prizeIndex:i));
+}
+function remainingPrizeIndexes(){
+  const used=usedPrizeIndexes();
+  return state.prizes.map((_,i)=>i).filter(i=>!used.has(i));
+}
+function currentPrize(){
+  return state.pendingPrizeIndex===null ? "Hadiah belum dipilih" : state.prizes[state.pendingPrizeIndex];
+}
 function syncPrizeInputs(){
   document.querySelectorAll("[data-prize]").forEach(input=>{
     const i=Number(input.dataset.prize);
@@ -45,7 +62,7 @@ function renderPrizeInputs(){
     const remove=document.createElement("button");
     remove.type="button"; remove.className="remove-prize"; remove.textContent="×";
     remove.title=`Hapus Hadiah ${i+1}`; remove.setAttribute("aria-label",`Hapus Hadiah ${i+1}`);
-    remove.disabled=i<state.winners.length;
+    remove.disabled=i<state.winners.length || i===state.pendingPrizeIndex;
     remove.addEventListener("click",()=>removePrize(i));
     wrap.append(number,input,remove); prizeInputs.appendChild(wrap);
   });
@@ -59,26 +76,52 @@ function addPrize(){
   inputs[inputs.length-1]?.focus(); showToast("Kolom hadiah berhasil ditambahkan.");
 }
 function removePrize(index){
-  if(drawing || index<state.winners.length || index>=state.prizes.length) return;
+  if(drawing || index<state.winners.length || index===state.pendingPrizeIndex || index>=state.prizes.length) return;
   syncPrizeInputs();
   if(!confirm(`Hapus Hadiah ${String(index+1).padStart(2,"0")}?`)) return;
   state.prizes.splice(index,1); saveState(); renderPrizeInputs(); render();
   showToast("Kolom hadiah berhasil dihapus.");
 }
 function render(){
-  const idx=currentIndex();
-  prizeTitle.textContent=idx<state.prizes.length?currentPrize():"SEMUA HADIAH SELESAI";
-  drawnCount.textContent=idx;
-  if(idx>=state.prizes.length){
+  const remaining=remainingPrizeIndexes();
+  const complete=remaining.length===0 || available.length===0;
+  drawnCount.textContent=state.winners.length;
+  $("drawnCount").nextElementSibling.textContent=`/ ${state.prizes.length}`;
+  prizeTitle.textContent=state.pendingPrizeIndex===null
+    ? (complete ? "SEMUA HADIAH SELESAI" : "Hadiah akan diacak")
+    : state.prizes[state.pendingPrizeIndex];
+
+  nextBtn.hidden=true;
+  nextBtn.disabled=true;
+  if(complete && state.pendingPrizeIndex===null){
     stageLabel.textContent="SELESAI";
     winnerName.textContent="SELAMAT! 🎉";
     winnerNo.textContent=`${state.winners.length} pemenang sudah terpilih`;
-    drawBtn.disabled=true; nextBtn.disabled=true;
+    drawBtn.disabled=true;
+    drawBtn.textContent="🎉 UNDIAN SELESAI";
+  }else if(state.pendingPrizeIndex!==null){
+    drawBtn.disabled=drawing;
+    drawBtn.textContent="🎉 UNDI PEMENANG";
+    if(!drawing){
+      stageLabel.textContent="HADIAH TERPILIH";
+      winnerName.textContent=state.prizes[state.pendingPrizeIndex];
+      winnerNo.textContent="Hadiah sudah keluar — lanjut undi nama peserta";
+    }
   }else{
     drawBtn.disabled=drawing;
-    nextBtn.disabled=true;
-    if(!drawing && idx===0){stageLabel.textContent="SIAP DIUNDI";winnerName.textContent="TEKAN “UNDI SEKARANG”";winnerNo.textContent=`${available.length} peserta tersedia`;}
-    else if(!drawing){stageLabel.textContent="HADIAH BERIKUTNYA";winnerName.textContent="SIAP";winnerNo.textContent=`${available.length} peserta tersedia`;}
+    drawBtn.textContent="🎁 PILIH HADIAH";
+    if(!drawing){
+      if(state.winners.length){
+        const last=state.winners[state.winners.length-1];
+        stageLabel.textContent="PEMENANG TERAKHIR";
+        winnerName.textContent=last.name;
+        winnerNo.textContent=`${last.prize} • No. peserta ${last.no}`;
+      }else{
+        stageLabel.textContent="TAHAP 1 — PENGUNDIAN HADIAH";
+        winnerName.textContent="SIAP";
+        winnerNo.textContent=`${remaining.length} hadiah dan ${available.length} peserta tersedia`;
+      }
+    }
   }
   renderResults();
 }
@@ -115,52 +158,85 @@ function showToast(msg){
 }
 
 async function draw(){
-  if(drawing || currentIndex()>=state.prizes.length || !available.length)return;
+  if(drawing || !available.length) return;
+  const remaining=remainingPrizeIndexes();
+  if(state.pendingPrizeIndex===null && !remaining.length) return;
   drawing=true;drawBtn.disabled=true;nextBtn.disabled=true;
-  const prize=currentPrize();
-  stageLabel.textContent="MENGUNDI...";
+  $("winnerStage").classList.remove("celebrate");
   $("winnerStage").classList.add("drawing");
   const duration=2200, start=performance.now();
-  let last="";
+
+  if(state.pendingPrizeIndex===null){
+    // Tahap pertama: acak hadiah, belum mengundi peserta.
+    stageLabel.textContent="MENGACAK HADIAH...";
+    drawBtn.textContent="MENGACAK HADIAH...";
+    const tick=now=>{
+      const elapsed=now-start;
+      const index=remaining[secureRandomInt(remaining.length)];
+      winnerName.textContent=state.prizes[index];
+      winnerNo.textContent="Memilih hadiah secara acak...";
+      if(elapsed<duration){
+        const delay=elapsed<1300?70:elapsed<1800?110:170;
+        setTimeout(()=>requestAnimationFrame(tick),delay);
+      }else{
+        const selected=remaining[secureRandomInt(remaining.length)];
+        state.pendingPrizeIndex=selected;
+        saveState();
+        drawing=false;
+        $("winnerStage").classList.remove("drawing");
+        $("winnerStage").classList.add("celebrate");
+        prizeTitle.textContent=state.prizes[selected];
+        stageLabel.textContent="HADIAH TERPILIH";
+        winnerName.textContent=state.prizes[selected];
+        winnerNo.textContent="Hadiah sudah keluar — tekan UNDI PEMENANG";
+        drawBtn.disabled=false;
+        drawBtn.textContent="🎉 UNDI PEMENANG";
+      }
+    };
+    requestAnimationFrame(tick);
+    return;
+  }
+
+  // Tahap kedua: hadiah sudah ditentukan, sekarang acak nama peserta.
+  const prizeIndex=state.pendingPrizeIndex;
+  const prize=state.prizes[prizeIndex];
+  stageLabel.textContent="MENGUNDI NAMA PESERTA...";
+  drawBtn.textContent="MENGUNDI PESERTA...";
   const tick=now=>{
     const elapsed=now-start;
-    const pool=available;
-    const p=pool[secureRandomInt(pool.length)];
-    winnerName.textContent=p.name;
-    winnerNo.textContent=`No. peserta ${p.no}`;
+    const person=available[secureRandomInt(available.length)];
+    winnerName.textContent=person.name;
+    winnerNo.textContent=`No. peserta ${person.no}`;
     if(elapsed<duration){
       const delay=elapsed<1300?70:elapsed<1800?110:170;
       setTimeout(()=>requestAnimationFrame(tick),delay);
-    }else finishDraw();
+    }else{
+      const winner=available[secureRandomInt(available.length)];
+      const record={no:winner.no,name:winner.name,prize,prizeIndex};
+      state.winners.push(record);
+      state.pendingPrizeIndex=null;
+      available=available.filter(person=>person.no!==winner.no);
+      saveState();drawing=false;
+      $("winnerStage").classList.remove("drawing");
+      $("winnerStage").classList.add("celebrate");
+      stageLabel.textContent="PEMENANG";
+      winnerName.textContent=winner.name;
+      winnerNo.textContent=`No. peserta ${winner.no}`;
+      renderResults();
+      render();
+      drawBtn.disabled=remainingPrizeIndexes().length===0 || available.length===0;
+      drawBtn.textContent=drawBtn.disabled?"🎉 UNDIAN SELESAI":"🎁 PILIH HADIAH BERIKUTNYA";
+    }
   };
   requestAnimationFrame(tick);
-  function finishDraw(){
-    const winner=available[secureRandomInt(available.length)];
-    const record={no:winner.no,name:winner.name,prize};
-    state.winners.push(record); available=available.filter(p=>p.no!==winner.no);
-    saveState(); drawing=false;
-    $("winnerStage").classList.remove("drawing");$("winnerStage").classList.add("celebrate");
-    stageLabel.textContent="PEMENANG";
-    winnerName.textContent=winner.name;
-    winnerNo.textContent=`No. peserta ${winner.no}`;
-    drawBtn.disabled=true;nextBtn.disabled=currentIndex()>=state.prizes.length;
-    renderResults();drawnCount.textContent=currentIndex();
-    if(currentIndex()<state.prizes.length){
-      prizeTitle.textContent=currentPrize();
-      setTimeout(()=>{$("winnerStage").classList.remove("celebrate");nextBtn.disabled=false},650);
-    }else render();
-  }
-}
-function nextPrize(){
-  if(currentIndex()<state.prizes.length){render();$("winnerStage").scrollIntoView({behavior:"smooth",block:"center"});}
 }
 function savePrizes(){
   syncPrizeInputs(); saveState(); render(); renderPrizeInputs();
-  showToast(`Nama ${state.prizes.length} hadiah berhasil disimpan.`);
+  showToast(`${state.prizes.length} hadiah berhasil disimpan.`);
 }
 function resetAll(){
   if(!confirm("Reset semua hasil undian dan kembali ke 0 pemenang?"))return;
-  state={prizes:[...state.prizes],winners:[]};saveState();resetAvailable();render();
+  state={prizes:[...state.prizes],winners:[],pendingPrizeIndex:null};saveState();resetAvailable();render();
   showToast("Undian sudah di-reset.");
 }
 function exportCsv(){
